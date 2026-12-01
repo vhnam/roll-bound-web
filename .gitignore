@@ -1,0 +1,31 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.example
+.nitro
+.tanstack
+.wrangler
+.output
+.vinxi
+__unconfig*
+todos.json
+
+*storybook.log
+storybook-static
+
+# Tests
+coverage
+__screenshots__
+
+*.log
+*.tsbuildinfo
+
+# Personal tool settings
+.claude/settings.local.json
+lefthook-local.yml
+
+graphify-out

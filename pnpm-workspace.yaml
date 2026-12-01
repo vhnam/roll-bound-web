@@ -1,0 +1,14 @@
+allowBuilds:
+  esbuild: true
+  lightningcss: true
+permissions:
+  '@tanstack/match-sorter-utils':
+    skills: true
+  '@tanstack/react-router':
+    skills: [react-router, router-query]
+  '@tanstack/react-start':
+    skills: [react-start]
+  '@tanstack/react-table':
+    skills: [getting-started, table-state]
+  lefthook:
+    build: true

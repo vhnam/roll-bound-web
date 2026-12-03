@@ -5,7 +5,7 @@ import { signOut } from '../api/auth.api'
 import { privateQueriesOf } from '../queries/private-queries'
 import { sessionQueryOptions } from '../queries/session.queries'
 import type { AuthUiStore } from '../store/auth-ui.store'
-import type { PublicSession } from '../types/session'
+import type { Session } from '../types/session'
 
 type SignOutOptions = { store: AuthUiStore; onSignedOut: () => void }
 
@@ -17,7 +17,7 @@ export function useSignOut({ store, onSignedOut }: SignOutOptions) {
   const queryClient = useQueryClient()
   const running = useRef(false)
   const { queryKey } = sessionQueryOptions()
-  const currentUserId = () => queryClient.getQueryData<PublicSession | null>(queryKey)?.user.id
+  const currentUserId = () => queryClient.getQueryData<Session | null>(queryKey)?.user.id
 
   const mutation = useMutation({
     mutationFn: async () => {

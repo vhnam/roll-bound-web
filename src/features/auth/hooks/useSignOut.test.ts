@@ -9,10 +9,10 @@ import { apiClient } from '#/shared/api/client'
 
 import { sessionQueryOptions } from '../queries/session.queries'
 import { createAuthUiStore } from '../store/auth-ui.store'
-import type { PublicSession } from '../types/session'
+import type { Session } from '../types/session'
 import { useSignOut } from './useSignOut'
 
-const session: PublicSession = {
+const session: Session = {
   user: { id: 'user-a', name: 'Example User', email: 'person@example.test' },
   expiresAt: '2027-02-03T04:05:06.000Z',
 }
@@ -165,7 +165,7 @@ describe('useSignOut', () => {
 
   it('does not restore the session when a cancelled read completes after confirmation', async () => {
     const result = setup()
-    const held = deferred<PublicSession>()
+    const held = deferred<Session>()
     const read = vi.fn(({ signal }: { signal: AbortSignal }) => {
       expect(signal.aborted).toBe(false)
       return held.promise

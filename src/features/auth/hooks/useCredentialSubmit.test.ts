@@ -10,7 +10,7 @@ import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { sessionQueryOptions } from '../queries/session.queries'
-import type { PublicSession } from '../types/session'
+import type { Session } from '../types/session'
 import { useCredentialSubmit } from './useCredentialSubmit'
 
 const router = vi.hoisted(() => ({ invalidate: vi.fn<() => Promise<void>>() }))
@@ -20,7 +20,7 @@ const credentials = {
   email: 'person@example.test',
   password: ['credential', 'cache', 'fixture'].join('-'),
 }
-const session: PublicSession = {
+const session: Session = {
   user: { id: 'fixture-id', name: 'Test User', email: credentials.email },
   expiresAt: '2027-01-01T00:00:00.000Z',
 }
@@ -42,7 +42,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function setup(request = vi.fn<(input: typeof credentials) => Promise<PublicSession>>()) {
+function setup(request = vi.fn<(input: typeof credentials) => Promise<Session>>()) {
   const onSuccess = vi.fn()
   const onFailure = vi.fn()
   let submit: ((input: typeof credentials) => Promise<void>) | undefined
@@ -86,7 +86,7 @@ function axiosFailure(code: string | undefined) {
 
 describe('useCredentialSubmit', () => {
   it('sends a single request for concurrent calls and reports success once', async () => {
-    const pending = deferred<PublicSession>()
+    const pending = deferred<Session>()
     const { submit, request, onSuccess, onFailure } = setup()
     request.mockReturnValueOnce(pending.promise)
 

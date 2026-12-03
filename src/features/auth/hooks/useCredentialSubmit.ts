@@ -5,7 +5,7 @@ import { useRef } from 'react'
 
 import { AuthFailureMessage, type AuthFailure } from '../constants/auth.constants'
 import { sessionQueryOptions } from '../queries/session.queries'
-import type { PublicSession } from '../types/session'
+import type { Session } from '../types/session'
 
 /**
  * Holds only a failure code. An Axios error holds the request body in `config.data`, thus the
@@ -35,7 +35,7 @@ type CredentialCallbacks = {
  * Only a failure of the request gives `onFailure`. A duplicate call gives neither callback.
  */
 export function useCredentialSubmit<TInput>(
-  request: (input: TInput) => Promise<PublicSession>,
+  request: (input: TInput) => Promise<Session>,
   { onSuccess, onFailure }: CredentialCallbacks,
 ) {
   const queryClient = useQueryClient()

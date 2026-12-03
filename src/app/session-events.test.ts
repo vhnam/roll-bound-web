@@ -2,16 +2,16 @@ import { QueryClient, isCancelledError } from '@tanstack/react-query'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createAuthUiStore, sessionQueryOptions, type PublicSession } from '#/features/auth'
+import { createAuthUiStore, sessionQueryOptions, type Session } from '#/features/auth'
 import { apiClient } from '#/shared/api/client'
 
 import { setupSessionEvents } from './session-events'
 
-const sessionA: PublicSession = {
+const sessionA: Session = {
   user: { id: 'user-a', name: 'First User', email: 'first@example.test' },
   expiresAt: '2027-02-03T04:05:06.000Z',
 }
-const sessionB: PublicSession = {
+const sessionB: Session = {
   user: { id: 'user-b', name: 'Second User', email: 'second@example.test' },
   expiresAt: '2027-02-04T04:05:06.000Z',
 }
@@ -146,9 +146,9 @@ describe('session events', () => {
     'keeps the latest session after %d messages interrupt the first read',
     async (count) => {
       const { queryClient, router, channel } = setup()
-      const original = deferred<{ data: PublicSession }>()
-      const intermediate = deferred<{ data: PublicSession }>()
-      const latest = deferred<{ data: PublicSession }>()
+      const original = deferred<{ data: Session }>()
+      const intermediate = deferred<{ data: Session }>()
+      const latest = deferred<{ data: Session }>()
       const get = vi.spyOn(apiClient, 'get').mockReturnValueOnce(original.promise)
       if (count === 2) get.mockReturnValueOnce(intermediate.promise)
       get.mockReturnValueOnce(latest.promise)
@@ -178,7 +178,7 @@ describe('session events', () => {
     const { queryClient, channel } = setup()
     queryClient.setQueryData(sessionOptions.queryKey, sessionA)
     channel.postMessage.mockClear()
-    const held = deferred<{ data: PublicSession }>()
+    const held = deferred<{ data: Session }>()
     const get = vi.spyOn(apiClient, 'get').mockReturnValueOnce(held.promise)
     const first = vi.fn().mockRejectedValue(unauthorized())
     const second = vi.fn().mockRejectedValue(unauthorized())

@@ -2,23 +2,23 @@ import * as v from 'valibot'
 
 import { apiClient } from '#/shared/api/client'
 
-import { publicSessionSchema, publicUserSchema } from '../schema/session.schema'
-import type { PublicSession } from '../types/session'
+import { sessionSchema, userSchema } from '../schema/session.schema'
+import type { Session } from '../types/session'
 
 export type SignUpInput = { name: string; email: string; password: string }
 export type SignInInput = { email: string; password: string }
 
 export async function signUp(input: SignUpInput, signal?: AbortSignal) {
-  const { data } = await apiClient.post<PublicSession>('/api/auth/web/sign-up', input, { signal })
+  const { data } = await apiClient.post<Session>('/api/auth/web/sign-up', input, { signal })
   return data
 }
 
 export async function signIn(input: SignInInput, signal?: AbortSignal) {
-  const { data } = await apiClient.post<PublicSession>('/api/auth/web/sign-in', input, { signal })
+  const { data } = await apiClient.post<Session>('/api/auth/web/sign-in', input, { signal })
   return data
 }
 
-const sessionResponseSchema = v.nullable(publicSessionSchema)
+const sessionResponseSchema = v.nullable(sessionSchema)
 
 /**
  * `null` means anonymous. A transport failure or a response that is not valid throws.
@@ -33,7 +33,7 @@ export async function getSession(signal?: AbortSignal) {
 
 export async function getMe(signal?: AbortSignal) {
   const { data } = await apiClient.get<unknown>('/api/me', { signal })
-  const result = v.safeParse(publicUserSchema, data)
+  const result = v.safeParse(userSchema, data)
   if (!result.success) throw new Error('The user response is not valid.')
   return result.output
 }

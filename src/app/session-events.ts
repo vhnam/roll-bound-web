@@ -7,7 +7,7 @@ import {
   privateQueriesOf,
   sessionQueryOptions,
   type AuthUiStore,
-  type PublicSession,
+  type Session,
 } from '#/features/auth'
 
 const CHANNEL_NAME = 'rollbound:session'
@@ -37,7 +37,7 @@ export function setupSessionEvents({ router, queryClient, authUiStore }: Session
   let latestMessage = 0
   let unauthorizedRead: Promise<unknown> | undefined
 
-  function onSessionSuccess(session: PublicSession | null) {
+  function onSessionSuccess(session: Session | null) {
     const next = session && { userId: session.user.id, expiresAt: session.expiresAt }
     // Renewal is off, so `expiresAt` is constant for one session.
     const changed = next?.userId !== known?.userId || next?.expiresAt !== known?.expiresAt
@@ -73,7 +73,7 @@ export function setupSessionEvents({ router, queryClient, authUiStore }: Session
       return
     }
     if (action.type !== 'success') return
-    onSessionSuccess(query.state.data as PublicSession | null)
+    onSessionSuccess(query.state.data as Session | null)
     // Only sign-in, sign-up and sign-out write the session by hand. A read never sends a message.
     if (action.manual) channel.postMessage(SESSION_CHANGED)
   })

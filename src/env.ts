@@ -1,9 +1,28 @@
 import { createEnv } from '@t3-oss/env-core'
 import * as v from 'valibot'
 
+// Exact origin: no path, query, fragment or credentials. `URL.origin` drops all of them.
+function isOrigin(value: string) {
+  try {
+    const url = new URL(value)
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.origin === value
+  } catch {
+    return false
+  }
+}
+
 export const env = createEnv({
+  // Default handler logs raw input, which can hold credentials. Report name and message only.
+  onValidationError: (issues) => {
+    const lines = issues.map((issue) => {
+      const last = issue.path?.at(-1)
+      const name = typeof last === 'object' ? last.key : last
+      return `${String(name ?? 'unknown')}: ${issue.message}`
+    })
+    throw new Error(`Invalid environment variables\n${lines.join('\n')}`)
+  },
   server: {
-    SERVER_URL: v.optional(v.pipe(v.string(), v.url())),
+    SERVER_URL: v.pipe(v.string(), v.check(isOrigin, 'must be an http(s) origin without path')),
   },
 
   /**
@@ -20,7 +39,11 @@ export const env = createEnv({
    * What object holds the environment variables at runtime. This is usually
    * `process.env` or `import.meta.env`.
    */
-  runtimeEnv: import.meta.env,
+  runtimeEnv: {
+    ...import.meta.env,
+    // import.meta.env hides non-VITE_ names. `process` does not exist in a browser.
+    SERVER_URL: typeof process === 'undefined' ? undefined : process.env.SERVER_URL,
+  },
 
   /**
    * By default, this library will feed the environment variables directly to

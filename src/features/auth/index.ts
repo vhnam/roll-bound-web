@@ -1,4 +1,5 @@
 export { AuthErrorCode } from './constants/auth.constants'
+export { meQueryOptions } from './queries/me.queries'
 export { sessionQueryOptions } from './queries/session.queries'
 export type { PublicSession, PublicUser } from './types/session'
 export { SignInContainer } from './containers/SignInContainer'

@@ -1,12 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { meQueryOptions } from '#/features/auth'
+import { SignOutContainer, meQueryOptions, type AuthUiStore } from '#/features/auth'
 import { Alert, AlertDescription, AlertTitle } from '#/shared/components/ui/alert'
 import { Button } from '#/shared/components/ui/button'
 
-type AccountPageProps = { userId: string; onRetry: () => void }
+type AccountPageProps = {
+  userId: string
+  authUiStore: AuthUiStore
+  onRetry: () => void
+  onSignedOut: () => void
+}
 
-export function AccountPage({ userId, onRetry }: AccountPageProps) {
+export function AccountPage({ userId, authUiStore, onRetry, onSignedOut }: AccountPageProps) {
   const me = useQuery(meQueryOptions(userId))
 
   return (
@@ -42,6 +47,7 @@ export function AccountPage({ userId, onRetry }: AccountPageProps) {
       ) : (
         <output className="text-sm text-muted-foreground">Loading your account</output>
       )}
+      <SignOutContainer store={authUiStore} onSignedOut={onSignedOut} />
     </main>
   )
 }

@@ -3,6 +3,7 @@ import { createMemoryHistory, isRedirect } from '@tanstack/react-router'
 import { AxiosError } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { createAuthUiStore, sessionQueryOptions } from '#/features/auth'
 import { apiClient } from '#/shared/api/client'
 
 import { Route } from '../routes/_authed'
@@ -23,7 +24,7 @@ async function checkSession() {
   if (!beforeLoad) throw new Error('Expected the private route to have a guard.')
   const { href, pathname, hash, search, state } = history.location
   return beforeLoad({
-    context: { queryClient: client },
+    context: { queryClient: client, authUiStore: createAuthUiStore() },
     location: {
       href,
       publicHref: href,
@@ -86,5 +87,42 @@ describe('private route guard', () => {
   it('puts only the user ID in the route context', async () => {
     vi.spyOn(apiClient, 'get').mockResolvedValueOnce({ data: session })
     await expect(checkSession()).resolves.toEqual({ userId: user.id })
+  })
+
+  it('reuses a completed session read before five seconds and rechecks at expiry', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const started = Date.now()
+      const get = vi
+        .spyOn(apiClient, 'get')
+        .mockResolvedValueOnce({ data: session })
+        .mockResolvedValueOnce({ data: null })
+
+      await expect(checkSession()).resolves.toEqual({ userId: user.id })
+      vi.setSystemTime(started + 4_999)
+      await expect(checkSession()).resolves.toEqual({ userId: user.id })
+      expect(get).toHaveBeenCalledTimes(1)
+
+      vi.setSystemTime(started + 5_000)
+      expect(isRedirect(await checkSession().catch((error: unknown) => error))).toBe(true)
+      expect(get).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('rechecks an invalidated session within the five-second window', async () => {
+    const get = vi
+      .spyOn(apiClient, 'get')
+      .mockResolvedValueOnce({ data: session })
+      .mockResolvedValueOnce({ data: null })
+    await expect(checkSession()).resolves.toEqual({ userId: user.id })
+    await client.invalidateQueries({
+      queryKey: sessionQueryOptions().queryKey,
+      refetchType: 'none',
+    })
+
+    expect(isRedirect(await checkSession().catch((error: unknown) => error))).toBe(true)
+    expect(get).toHaveBeenCalledTimes(2)
   })
 })

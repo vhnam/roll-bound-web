@@ -8,8 +8,15 @@ export const Route = createFileRoute('/_authed/account')({
 })
 
 function AccountRoute() {
-  const { userId } = Route.useRouteContext()
+  const { userId, authUiStore } = Route.useRouteContext()
   const router = useRouter()
 
-  return <AccountPage userId={userId} onRetry={() => void router.invalidate()} />
+  return (
+    <AccountPage
+      userId={userId}
+      authUiStore={authUiStore}
+      onRetry={() => void router.invalidate()}
+      onSignedOut={() => void router.navigate({ to: '/auth/sign-in', replace: true })}
+    />
+  )
 }

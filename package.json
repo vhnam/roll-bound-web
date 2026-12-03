@@ -39,7 +39,8 @@
     "cn": "^0.5.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "valibot": "^1.5.0"
+    "valibot": "^1.5.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.3.0",

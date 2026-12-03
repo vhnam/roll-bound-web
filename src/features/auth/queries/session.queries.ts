@@ -9,4 +9,6 @@ export const sessionQueryOptions = () =>
     queryKey: sessionKey,
     queryFn: ({ signal }) => getSession(signal),
     refetchOnWindowFocus: 'always',
+    // An offline read fails at once and does not stay paused.
+    networkMode: 'always',
   })

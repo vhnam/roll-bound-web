@@ -38,6 +38,10 @@ export async function getMe(signal?: AbortSignal) {
   return result.output
 }
 
+/** The contract is 204. Any other status rejects, so a page from a proxy never confirms the revocation. */
 export async function signOut(signal?: AbortSignal) {
-  await apiClient.post('/api/auth/sign-out', undefined, { signal })
+  await apiClient.post('/api/auth/sign-out', undefined, {
+    signal,
+    validateStatus: (status) => status === 204,
+  })
 }

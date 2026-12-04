@@ -49,15 +49,22 @@ function setup() {
   client.setQueryData(privateKey, session.user)
   postMessage.mockClear()
   const onSignedOut = vi.fn()
-  let submit: (() => Promise<void>) | undefined
+  const { submit } = renderSignOut({ store, onSignedOut })
+  return { submit, store, onSignedOut, router }
+}
+
+function renderSignOut(options: Parameters<typeof useSignOut>[0], queryClient = client) {
+  let control: ReturnType<typeof useSignOut> | undefined
 
   function Harness() {
-    submit = useSignOut({ store, onSignedOut }).submit
+    control = useSignOut(options)
     return null
   }
-  renderToString(createElement(QueryClientProvider, { client }, createElement(Harness)))
-  if (!submit) throw new Error('The sign-out hook did not render.')
-  return { submit, store, onSignedOut, router }
+  renderToString(
+    createElement(QueryClientProvider, { client: queryClient }, createElement(Harness)),
+  )
+  if (!control) throw new Error('The sign-out hook did not render.')
+  return control
 }
 
 function deferred<Value>() {
@@ -183,5 +190,101 @@ describe('useSignOut', () => {
     expect(client.getQueryData(queryKey)).toBeNull()
     expect(postMessage).toHaveBeenCalledExactlyOnceWith('session-changed')
     expect(result.onSignedOut).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['first', 'second'])(
+    'shares one request between two controls when the %s one starts',
+    async (starter) => {
+      const result = setup()
+      const otherSignedOut = vi.fn()
+      const other = renderSignOut({ store: result.store, onSignedOut: otherSignedOut })
+      const held = deferred<number>()
+      const adapter = installResponse(held.promise)
+      const [start, press] =
+        starter === 'first' ? [result.submit, other.submit] : [other.submit, result.submit]
+      const [started, ignored] =
+        starter === 'first'
+          ? [result.onSignedOut, otherSignedOut]
+          : [otherSignedOut, result.onSignedOut]
+
+      const running = start()
+      const samePress = press()
+      await vi.waitFor(() => expect(adapter).toHaveBeenCalled())
+      const latePress = press()
+      const options = { store: result.store, onSignedOut: vi.fn() }
+      expect(renderSignOut(options).pending).toBe(true)
+      held.resolve(204)
+      await Promise.all([running, samePress, latePress])
+
+      expect(adapter).toHaveBeenCalledTimes(1)
+      expect(started).toHaveBeenCalledTimes(1)
+      expect(ignored).not.toHaveBeenCalled()
+      expect(postMessage).toHaveBeenCalledTimes(1)
+      expect(renderSignOut(options).pending).toBe(false)
+    },
+  )
+
+  it('ignores a press from another control during the cleanup after a 204', async () => {
+    const result = setup()
+    const other = renderSignOut(result)
+    const adapter = installResponse(204)
+    const cancelQueries = client.cancelQueries.bind(client)
+    let press: Promise<void> | undefined
+    vi.spyOn(client, 'cancelQueries').mockImplementation((filters, options) => {
+      // The session read is cancelled only after the 204.
+      if (filters?.queryKey === queryKey) press ??= other.submit()
+      return cancelQueries(filters, options)
+    })
+    await result.submit()
+    expect(press).toBeDefined()
+    await press
+
+    expect(adapter).toHaveBeenCalledTimes(1)
+    expect(result.onSignedOut).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps pending sign-out state separate for each QueryClient', async () => {
+    const result = setup()
+    const otherClient = new QueryClient()
+    const otherOptions = { store: createAuthUiStore(), onSignedOut: vi.fn() }
+    const held = deferred<number>()
+    const adapter = installResponse(held.promise)
+    const running = result.submit()
+    try {
+      await vi.waitFor(() => expect(adapter).toHaveBeenCalledTimes(1))
+      expect(renderSignOut(result).pending).toBe(true)
+
+      const other = renderSignOut(otherOptions, otherClient)
+      expect(other.pending).toBe(false)
+      const otherAdapter = installResponse(204)
+      await other.submit()
+
+      expect(otherAdapter).toHaveBeenCalledTimes(1)
+      expect(otherOptions.onSignedOut).toHaveBeenCalledTimes(1)
+      expect(result.onSignedOut).not.toHaveBeenCalled()
+    } finally {
+      held.resolve(204)
+      await running
+      otherClient.clear()
+    }
+    expect(result.onSignedOut).toHaveBeenCalledTimes(1)
+  })
+
+  it('lets another control retry after a failure', async () => {
+    const result = setup()
+    const other = renderSignOut(result)
+    const failed = installResponse(503)
+    await result.submit()
+    expect(failed).toHaveBeenCalledTimes(1)
+    expectUnconfirmed(result)
+
+    const retried = installResponse(204)
+    await other.submit()
+
+    expect(retried).toHaveBeenCalledTimes(1)
+    expect(result.store.getState().signOutUnconfirmed).toBe(false)
+    expect(client.getQueryData(queryKey)).toBeNull()
+    expect(result.onSignedOut).toHaveBeenCalledTimes(1)
+    expect(postMessage).toHaveBeenCalledTimes(1)
   })
 })

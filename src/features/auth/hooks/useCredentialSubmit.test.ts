@@ -145,6 +145,24 @@ describe('useCredentialSubmit', () => {
     expect(onSuccess).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps the password out of the mutation cache while the request runs', async () => {
+    const pending = deferred<Session>()
+    const { submit, request } = setup()
+    request.mockReturnValueOnce(pending.promise)
+
+    const submission = submit(credentials)
+    await vi.waitFor(() => expect(request).toHaveBeenCalledExactlyOnceWith(credentials))
+    const states = client
+      .getMutationCache()
+      .getAll()
+      .map((mutation) => mutation.state)
+    expect(states).toHaveLength(1)
+    expect(JSON.stringify(states).includes(credentials.password)).toBe(false)
+
+    pending.resolve(session)
+    await submission
+  })
+
   it.each(['success', 'failure'] as const)(
     'leaves no password in the mutation cache after a completed %s',
     async (outcome) => {

@@ -4,11 +4,11 @@ type SignOutButtonProps = { label: string; pending: boolean; onClick: () => void
 
 export function SignOutButton({ label, pending, onClick }: SignOutButtonProps) {
   return (
-    <div className="flex items-center gap-3">
+    <div>
       <Button variant="outline" size="sm" disabled={pending} onClick={onClick}>
-        {label}
+        {pending ? 'Signing out…' : label}
       </Button>
-      <output className="text-sm text-muted-foreground">{pending ? 'Signing out' : ''}</output>
+      <output className="sr-only">{pending ? 'Signing out' : ''}</output>
     </div>
   )
 }

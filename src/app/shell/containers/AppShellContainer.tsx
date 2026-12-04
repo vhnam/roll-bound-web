@@ -5,16 +5,23 @@ import { SidebarProvider } from '#/shared/components/ui/sidebar'
 
 import { AppSidebar } from '../components/AppSidebar'
 import { AppTopBar } from '../components/AppTopBar'
+import { AccountMenuContainer } from './AccountMenuContainer'
 
 type AppShellContainerProps = {
   collapsed: boolean
   onCollapsedChange: (collapsed: boolean) => void
+  user: { name: string; email: string }
+  signingOut: boolean
+  onSignOut: () => void
   children: ReactNode
 }
 
 export function AppShellContainer({
   collapsed,
   onCollapsedChange,
+  user,
+  signingOut,
+  onSignOut,
   children,
 }: AppShellContainerProps) {
   const mainRef = useRef<HTMLElement>(null)
@@ -37,7 +44,17 @@ export function AppShellContainer({
       >
         Skip to main content
       </a>
-      <AppSidebar />
+      <AppSidebar
+        account={
+          <AccountMenuContainer
+            name={user.name}
+            email={user.email}
+            collapsed={collapsed}
+            signingOut={signingOut}
+            onSignOut={onSignOut}
+          />
+        }
+      />
       <div className="flex min-w-0 flex-1 flex-col">
         <AppTopBar
           collapsed={collapsed}

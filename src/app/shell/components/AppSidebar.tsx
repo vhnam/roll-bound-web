@@ -1,6 +1,13 @@
-import { Sidebar, SidebarContent, SidebarHeader } from '#/shared/components/ui/sidebar'
+import type { ReactNode } from 'react'
 
-export function AppSidebar() {
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+} from '#/shared/components/ui/sidebar'
+
+export function AppSidebar({ account }: { account: ReactNode }) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-14 justify-center border-b group-data-[collapsible=icon]:items-center">
@@ -19,6 +26,7 @@ export function AppSidebar() {
         </span>
       </SidebarHeader>
       <SidebarContent />
+      <SidebarFooter className="border-t">{account}</SidebarFooter>
     </Sidebar>
   )
 }

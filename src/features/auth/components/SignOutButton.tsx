@@ -8,7 +8,6 @@ export function SignOutButton({ label, pending, onClick }: SignOutButtonProps) {
       <Button variant="outline" size="sm" disabled={pending} onClick={onClick}>
         {pending ? 'Signing out…' : label}
       </Button>
-      <output className="sr-only">{pending ? 'Signing out' : ''}</output>
     </div>
   )
 }

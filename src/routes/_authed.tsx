@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Outlet, createFileRoute, redirect, useRouter } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useStore } from 'zustand'
 
 import { AppShellContainer, useSidebarCollapsed } from '#/app/shell'
-import { SignOutContainer, sessionQueryOptions } from '#/features/auth'
+import { SignOutContainer, sessionQueryOptions, useSignOut } from '#/features/auth'
 import { Alert, AlertDescription, AlertTitle } from '#/shared/components/ui/alert'
 import { Button } from '#/shared/components/ui/button'
 
@@ -38,9 +39,15 @@ function AuthedLayout() {
   const signOutUnconfirmed = useStore(authUiStore, (state) => state.signOutUnconfirmed)
   // Above the conditional returns, so the choice survives the session screens and an account change.
   const [collapsed, setCollapsed] = useSidebarCollapsed()
+  // One call for the shell's menu item. The Account page button shares its pending state.
+  const { submit, pending } = useSignOut({
+    store: authUiStore,
+    onSignedOut: () => void router.navigate({ to: '/auth/sign-in', replace: true }),
+  })
 
+  let screen: ReactNode
   if (signOutUnconfirmed) {
-    return (
+    screen = (
       <main className="mx-auto flex min-h-svh w-full max-w-sm flex-col justify-center p-6">
         <Alert variant="destructive">
           <AlertTitle>Sign-out not confirmed</AlertTitle>
@@ -55,16 +62,31 @@ function AuthedLayout() {
         </Alert>
       </main>
     )
+  } else if (!session.data || session.data.user.id !== userId) {
+    // Private content disappears before the navigation is complete.
+    screen = <Pending />
+  } else {
+    // The key mounts the shell and the page again when the account changes.
+    screen = (
+      <AppShellContainer
+        key={userId}
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
+        user={session.data.user}
+        signingOut={pending}
+        onSignOut={() => void submit()}
+      >
+        <Outlet />
+      </AppShellContainer>
+    )
   }
 
-  // Private content disappears before the navigation is complete.
-  if (!session.data || session.data.user.id !== userId) return <Pending />
-
-  // The key mounts the shell and the page again when the account changes.
+  // The output is the second child in every case, so the same element stays mounted.
   return (
-    <AppShellContainer key={userId} collapsed={collapsed} onCollapsedChange={setCollapsed}>
-      <Outlet />
-    </AppShellContainer>
+    <>
+      {screen}
+      <output className="sr-only">{pending ? 'Signing out…' : ''}</output>
+    </>
   )
 }
 

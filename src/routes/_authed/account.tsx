@@ -3,6 +3,7 @@ import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { AccountPage } from '#/pages/account/AccountPage'
 
 export const Route = createFileRoute('/_authed/account')({
+  staticData: { pageName: 'Account' },
   head: () => ({ meta: [{ title: 'Account | Rollbound' }] }),
   component: AccountRoute,
 })

@@ -139,6 +139,12 @@ body,
     @apply bg-background text-foreground;
   }
 
+  /* Top bar (h-14) plus focus ring space, so it does not cover a focused field. On the content, not on html:
+     scroll-padding on html also moves the page when focus reaches the sticky top bar's own button. */
+  [data-app-shell] main * {
+    scroll-margin-top: 4rem;
+  }
+
   html {
     @apply font-sans;
   }

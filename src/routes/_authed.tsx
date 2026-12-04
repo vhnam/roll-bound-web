@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Outlet, createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { useStore } from 'zustand'
 
+import { AppShellContainer, useSidebarCollapsed } from '#/app/shell'
 import { SignOutContainer, sessionQueryOptions } from '#/features/auth'
 import { Alert, AlertDescription, AlertTitle } from '#/shared/components/ui/alert'
 import { Button } from '#/shared/components/ui/button'
@@ -35,6 +36,8 @@ function AuthedLayout() {
   // Rechecks the session on window focus. A failed background read keeps the data: an outage does not sign out.
   const session = useQuery({ ...sessionQueryOptions(), refetchOnMount: false })
   const signOutUnconfirmed = useStore(authUiStore, (state) => state.signOutUnconfirmed)
+  // Above the conditional returns, so the choice survives the session screens and an account change.
+  const [collapsed, setCollapsed] = useSidebarCollapsed()
 
   if (signOutUnconfirmed) {
     return (
@@ -57,7 +60,12 @@ function AuthedLayout() {
   // Private content disappears before the navigation is complete.
   if (!session.data || session.data.user.id !== userId) return <Pending />
 
-  return <Outlet />
+  // The key mounts the shell and the page again when the account changes.
+  return (
+    <AppShellContainer key={userId} collapsed={collapsed} onCollapsedChange={setCollapsed}>
+      <Outlet />
+    </AppShellContainer>
+  )
 }
 
 function Pending() {

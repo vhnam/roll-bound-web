@@ -2,8 +2,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { createRouter as createTanStackRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
 
-import { setupSessionEvents } from '#/app/session-events'
-import { createAuthUiStore } from '#/features/auth'
+import { createAuthUiStore, setupSessionEvents } from '#/features/auth'
 
 import { routeTree } from './routeTree.gen'
 
@@ -30,6 +29,10 @@ export function getRouter() {
 }
 
 declare module '@tanstack/react-router' {
+  interface StaticDataRouteOption {
+    pageName?: string
+  }
+
   interface Register {
     router: ReturnType<typeof getRouter>
   }

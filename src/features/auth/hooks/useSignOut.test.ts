@@ -4,9 +4,9 @@ import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { setupSessionEvents } from '#/app/session-events'
 import { apiClient } from '#/shared/api/client'
 
+import { setupSessionEvents } from '../queries/session.events'
 import { sessionQueryOptions } from '../queries/session.queries'
 import { createAuthUiStore } from '../store/auth-ui.store'
 import type { Session } from '../types/session'

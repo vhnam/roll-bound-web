@@ -15,8 +15,10 @@ export function AccountPage({ userId, authUiStore, onRetry, onSignedOut }: Accou
   const me = useQuery(meQueryOptions(userId))
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-sm flex-col justify-center gap-6 p-6">
-      <h1 className="text-2xl font-semibold">Account</h1>
+    <div className="flex flex-col gap-6">
+      <h1 tabIndex={-1} className="text-2xl font-semibold">
+        Account
+      </h1>
       {me.isError ? (
         <Alert variant="destructive">
           <AlertTitle>Could not load your account</AlertTitle>
@@ -34,7 +36,7 @@ export function AccountPage({ userId, authUiStore, onRetry, onSignedOut }: Accou
           </AlertDescription>
         </Alert>
       ) : me.data ? (
-        <dl className="grid gap-2 text-sm">
+        <dl className="grid gap-2 text-sm wrap-anywhere">
           <div>
             <dt className="text-muted-foreground">Name</dt>
             <dd>{me.data.name}</dd>
@@ -48,6 +50,6 @@ export function AccountPage({ userId, authUiStore, onRetry, onSignedOut }: Accou
         <output className="text-sm text-muted-foreground">Loading your account</output>
       )}
       <SignOutContainer store={authUiStore} onSignedOut={onSignedOut} />
-    </main>
+    </div>
   )
 }

@@ -13,6 +13,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "lint": "oxlint --type-aware",
+    "lint:fix": "oxlint --type-aware --fix && oxlint --type-aware --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "scan": "trivy fs ."

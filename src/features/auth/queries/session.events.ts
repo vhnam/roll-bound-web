@@ -2,13 +2,10 @@ import { hashKey, type Query, type QueryClient } from '@tanstack/react-query'
 import type { AnyRouter } from '@tanstack/react-router'
 import { isAxiosError } from 'axios'
 
-import {
-  isPrivateQueryOf,
-  privateQueriesOf,
-  sessionQueryOptions,
-  type AuthUiStore,
-  type Session,
-} from '#/features/auth'
+import type { AuthUiStore } from '../store/auth-ui.store'
+import type { Session } from '../types/session'
+import { isPrivateQueryOf, privateQueriesOf } from './private-queries'
+import { sessionQueryOptions } from './session.queries'
 
 const CHANNEL_NAME = 'rollbound:session'
 // No identity data: the receiver reads the session from the server.

@@ -2,10 +2,12 @@ import { QueryClient, isCancelledError } from '@tanstack/react-query'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createAuthUiStore, sessionQueryOptions, type Session } from '#/features/auth'
 import { apiClient } from '#/shared/api/client'
 
-import { setupSessionEvents } from './session-events'
+import { createAuthUiStore } from '../store/auth-ui.store'
+import type { Session } from '../types/session'
+import { setupSessionEvents } from './session.events'
+import { sessionQueryOptions } from './session.queries'
 
 const sessionA: Session = {
   user: { id: 'user-a', name: 'First User', email: 'first@example.test' },

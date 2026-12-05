@@ -13,6 +13,8 @@ const config = defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  // Same-origin app: Vite's default CORS middleware would answer OPTIONS before the /api proxy route.
+  server: { cors: false },
   plugins: [
     tailwindcss(),
     tanstackStart(),
@@ -23,6 +25,14 @@ const config = defineConfig({
   ],
   test: {
     projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          environment: 'node',
+          include: ['src/**/*.test.ts'],
+        },
+      },
       {
         extends: true,
         plugins: [

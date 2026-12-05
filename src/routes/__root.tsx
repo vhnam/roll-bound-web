@@ -2,10 +2,14 @@ import type { QueryClient } from '@tanstack/react-query'
 import { HeadContent, Scripts, createRootRouteWithContext } from '@tanstack/react-router'
 import type { PropsWithChildren } from 'react'
 
+import type { AuthUiStore } from '#/features/auth'
+import { Toaster } from '#/shared/components/ui/toast.tsx'
+
 import appCss from '#/styles.css?url'
 
 interface RouterContext {
   queryClient: QueryClient
+  authUiStore: AuthUiStore
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
@@ -39,7 +43,7 @@ function RootDocument({ children }: PropsWithChildren) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <Toaster>{children}</Toaster>
         <Scripts />
       </body>
     </html>

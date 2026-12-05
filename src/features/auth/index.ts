@@ -1,7 +1,7 @@
 export { AuthErrorCode } from './constants/auth.constants'
 export { meQueryOptions } from './queries/me.queries'
 export { isPrivateQueryOf, privateQueriesOf } from './queries/private-queries'
-export { sessionQueryOptions } from './queries/session.queries'
+export { sessionQueryOptions, useSessionQuery } from './queries/session.queries'
 export { createAuthUiStore, type AuthUiStore } from './store/auth-ui.store'
 export type { Session, User } from './types/session'
 export { useSignOut } from './hooks/useSignOut'

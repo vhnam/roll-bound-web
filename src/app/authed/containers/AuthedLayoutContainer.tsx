@@ -1,15 +1,9 @@
-import { useQuery } from '@tanstack/react-query'
 import { Outlet, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useStore } from 'zustand'
 
 import { AppShellContainer, useSidebarCollapsed } from '#/app/shell'
-import {
-  SignOutContainer,
-  sessionQueryOptions,
-  useSignOut,
-  type AuthUiStore,
-} from '#/features/auth'
+import { SignOutContainer, useSessionQuery, useSignOut, type AuthUiStore } from '#/features/auth'
 import { Alert, AlertDescription, AlertTitle } from '#/shared/components/ui/alert'
 
 import { CenteredScreen } from '../components/CenteredScreen'
@@ -22,8 +16,7 @@ type AuthedLayoutContainerProps = {
 
 export function AuthedLayoutContainer({ userId, authUiStore }: AuthedLayoutContainerProps) {
   const router = useRouter()
-  // Rechecks the session on window focus. A failed background read keeps the data: an outage does not sign out.
-  const session = useQuery({ ...sessionQueryOptions(), refetchOnMount: false })
+  const session = useSessionQuery()
   const signOutUnconfirmed = useStore(authUiStore, (state) => state.signOutUnconfirmed)
   // Above the conditional returns, so the choice survives the session screens and an account change.
   const [collapsed, setCollapsed] = useSidebarCollapsed()

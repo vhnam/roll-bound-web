@@ -62,7 +62,7 @@ export function AppShellContainer({
           pageName={pageName}
         />
         <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-1 outline-none">
-          <div className="mx-auto w-full max-w-[1280px] p-8">{children}</div>
+          <div className="mx-auto w-full max-w-7xl p-8">{children}</div>
         </main>
       </div>
     </SidebarProvider>
